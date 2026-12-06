@@ -1,4 +1,4 @@
-"""Music Search Bot entry point.
+"""Music Search Mate bot entry point.
 
 python -m bot.main
 """
@@ -211,8 +211,7 @@ def main():
     # Explicit timeouts for EVERY environment (a VPN flap can half-close the
     # TCP connections and a cached-file send then hangs FOREVER: process
     # alive, log clean, the track never delivered; the same silent class can
-    # kill the fetcher). Defaults are short but not every request carried
-    # them; now they always do.
+    # kill the fetcher). The defaults are short and every request carries them.
     builder = builder.connect_timeout(10.0).read_timeout(30.0) \
                       .write_timeout(30.0).pool_timeout(10.0) \
                       .get_updates_connect_timeout(10.0) \

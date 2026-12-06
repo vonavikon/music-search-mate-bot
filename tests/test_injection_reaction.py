@@ -18,6 +18,7 @@ service answers with its plain clarification, and the package lists and the
 model mark change nothing. A dangerous query gets no reaction: the refusal
 outranks the prank."""
 import os
+import subprocess
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -462,10 +463,19 @@ def test_vendored_package_matches_its_recorded_source():
         assert hashlib.sha256(data).hexdigest() == digest, rel
     # The package clone comes from INJECTION_REACTION_CLONE, else a
     # directory in the home directory; the section below runs only when the
-    # clone is there.
+    # clone is there. A git clone is read at the recorded commit, so a clone
+    # that moved on to a newer release does not fail the vendored copy.
+    commit = next(line.split(": ", 1)[1] for line in record if line.startswith("commit: "))
     tr = inj.reaction.track()
     assert inj.reaction.caption(None) == JOKE and tr["video_id"] == VIDEO
     clone = Path(os.environ.get("INJECTION_REACTION_CLONE", Path.home() / "repos" / "injection-reaction"))
-    if (clone / "injection_reaction" / "gate.py").is_file():
+    if (clone / ".git").exists():
+        for name in ("__init__.py", "gate.py", "reaction.py"):
+            source = subprocess.run(
+                ["git", "-C", str(clone), "show", f"{commit}:injection_reaction/{name}"],
+                capture_output=True, check=True,
+            ).stdout
+            assert (root / name).read_bytes() == source, name
+    elif (clone / "injection_reaction" / "gate.py").is_file():
         for name in ("__init__.py", "gate.py", "reaction.py"):
             assert (root / name).read_bytes() == (clone / "injection_reaction" / name).read_bytes(), name

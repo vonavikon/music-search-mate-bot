@@ -3,13 +3,11 @@ pipeline, and of the scope gate for non-music requests.
 
 Split into its own module (not more sections of
 test_surprise_pipeline.py) with self-contained helpers and NO conftest
-fixture requests: the installed pytest 9.2.0 intermittently fails to attach
-newly added fixtures to newly added tests ("fixture ... not found" while it
-is listed as available: the Directory-node regression family,
-pytest-dev/pytest issues #14635 and #14964). Builtin fixtures (caplog) and
-plain inline objects are immune; the BothubClient is built inline exactly
-like the conftest bothub_client fixture builds it, and the route wiring is
-patched directly instead of via the surprise_route fixture.
+fixture requests: the tests do not depend on fixture wiring. Builtin
+fixtures (caplog) and plain inline objects are enough: the BothubClient is
+built inline exactly like the conftest bothub_client fixture builds it,
+and the route wiring is patched directly instead of via the surprise_route
+fixture.
 
 Covered here (the delivered-exclusion and rotation twins, the EN
 question variant, the regex marker set and the nonsense-first ordering

@@ -8,7 +8,7 @@
 
 [Русский](README.ru.md) · [English](README.md) · [中文](README.zh.md) · [Español](README.es.md) · **Français**
 
-Un bot Telegram qui trouve de la musique à partir d'une description libre: « dans le style d'AC/DC, mais plus récent, et en allemand », « la chanson de la poursuite en taxi avec la Mercedes », « quelque chose comme Moody Blues, Nights in White Satin ». Il télécharge aussi l'audio et la vidéo depuis un lien, jusqu'à 2 Go par fichier via un serveur Bot API local auto-hébergé. Une instance est en ligne: [@music_search_mate_bot](https://t.me/music_search_mate_bot).
+Un bot Telegram qui trouve de la musique à partir d'une description libre: « dans le style d'AC/DC, mais plus récent, et en allemand », « la chanson de la poursuite en taxi avec la Mercedes », « quelque chose comme Moody Blues, Nights in White Satin ». Il télécharge aussi l'audio et la vidéo depuis un lien, jusqu'à 2 Go par fichier via un serveur Bot API local auto-hébergé. Une instance est en ligne: [@music_search_mate_bot](https://t.me/music_search_mate_bot). Le même moteur de recherche fait tourner le site web [https://musicsearchmate.pro](https://musicsearchmate.pro).
 
 <p align="center"><img src="assets/demo.gif" alt="Démo: une recherche par description renvoie une fiche du morceau avec pochette et boutons de correspondance" width="420"></p>
 Vidéo en pleine qualité: [demo.mp4](assets/demo.mp4)
@@ -77,7 +77,7 @@ Une visite guidée enregistrée de la version web: [how-it-works.mp4](https://gi
 
 ## Site web
 
-Le même moteur fait tourner un site public, [musicsearchmate.pro](https://musicsearchmate.pro) (une application FastAPI qui vit dans le dépôt compagnon). Une recherche renvoie une fiche du morceau, le morceau se joue en entier dans un lecteur fixé en bas de la page, et le fichier complet avec tags peut être téléchargé (30 téléchargements par jour et par IP par défaut, `WEB_DOWNLOAD_DAILY_LIMIT`). L'interface est en russe et en anglais. Un lien vers un morceau de SoundCloud, Bandcamp ou VK collé dans le champ de recherche ouvre aussi une fiche. La fiche se partage par un lien, `/t/<videoId>`, qui affiche un aperçu du morceau dans les messageries. Les recherches sont limitées à trois par heure et par visiteur par défaut.
+Le même moteur fait tourner un site public, [musicsearchmate.pro](https://musicsearchmate.pro) (une application FastAPI qui vit dans le dépôt compagnon). Une recherche renvoie une fiche du morceau, le morceau se joue en entier dans un lecteur fixé en bas de la page, et le fichier complet avec tags peut être téléchargé (30 téléchargements par jour et par IP par défaut, `WEB_DOWNLOAD_DAILY_LIMIT`). L'interface est en russe et en anglais. Un lien vers un morceau de YouTube, SoundCloud, Bandcamp ou VK collé dans le champ de recherche ouvre aussi une fiche. La fiche se partage par un lien, `/t/<videoId>`, qui affiche un aperçu du morceau dans les messageries. Les recherches sont limitées à trois par heure et par visiteur par défaut.
 
 Le site a son propre dépôt public, [music-search-mate-web](https://github.com/vonavikon/music-search-mate-web), avec son code et ses tests. Ce dépôt contient le bot et le moteur partagé.
 
@@ -96,7 +96,7 @@ cp .env.example .env
 Clés dans `.env`:
 
 - `BOT_TOKEN`: token de @BotFather. Obligatoire.
-- `BOTHUB_API_KEY` + `BOTHUB_BASE`: n'importe quelle passerelle compatible OpenAI. Un modèle fait l'extraction et le classement (`LLM_MODEL`), un autre s'occupe des faits ancrés dans le web (`LLM_MODEL_SONAR`, une valeur vide désactive la couche de faits). `LLM_MODEL_PIPELINES` permet de définir un autre modèle de chat par intention (this_track / similar / mood / from_source / surprise); l'extraction passe toujours par `LLM_MODEL`, car l'intention n'existe qu'après sa réponse.
+- `BOTHUB_API_KEY` + `BOTHUB_BASE`: n'importe quelle passerelle compatible OpenAI. Obligatoire: sans la clé le bot ne démarre pas. Un modèle fait l'extraction et le classement (`LLM_MODEL`), un autre s'occupe des faits ancrés dans le web (`LLM_MODEL_SONAR`, une valeur vide désactive la couche de faits). `LLM_MODEL_PIPELINES` permet de définir un autre modèle de chat par intention (this_track / similar / mood / from_source / surprise); l'extraction passe toujours par `LLM_MODEL`, car l'intention n'existe qu'après sa réponse.
 - `LASTFM_API_KEY`: optionnel; sans lui, la couche Last.fm est simplement ignorée.
 - `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST`: traçage optionnel; sans les clés, le traçage est désactivé.
 - `TG_API_ID` / `TG_API_HASH` / `LOCAL_BOT_API_URL`: serveur Bot API local optionnel pour des fichiers jusqu'à 2 Go (vos propres identifiants d'application depuis my.telegram.org). Sans lui, la limite cloud de 50 Mo s'applique. Lors du premier passage d'un bot au serveur local, appelez `logOut` une fois contre api.telegram.org, sinon les updates continuent de partir vers le cloud. Les téléchargements vidéo lisent aussi `VIDEO_MAX_FILESIZE` (`50M` par défaut); mettez `2000M` pour télécharger de grosses vidéos.
@@ -115,6 +115,8 @@ Il existe aussi un test smoke sur réseau réel (`make smoke`, ~2 minutes) qui s
 ```bash
 docker compose -f docker-compose.public.yml up -d
 ```
+
+Les fichiers de plus de 50 Mo passent par le serveur Bot API local: démarrez avec `--profile local-api` et définissez `TELEGRAM_LOCAL=1`, `TG_API_ID`, `TG_API_HASH` et `LOCAL_BOT_API_URL` dans `.env`, comme l'expliquent les commentaires de `docker-compose.public.yml`.
 
 L'image est construite depuis ce dépôt: Python 3.12-slim, ffmpeg, deno (un runtime JS dont yt-dlp a besoin pour le n-challenge de YouTube), et un build nightly de yt-dlp installé par-dessus la version stable. Dans `requirements.txt`, yt-dlp n'a qu'une borne inférieure (`yt-dlp>=2025.5.22`), donc un simple `pip install` donne la version stable; l'image la remplace par la nightly, qui suit de plus près les changements de YouTube.
 
@@ -152,11 +154,15 @@ tests/                        offline tests with mocks for the bot and the
 
 ## Statut
 
-Un projet personnel avec un seul mainteneur. Version 1.24.0 (novembre 2026); l'instance publique exécute ce code.
+Un projet personnel avec un seul mainteneur. Le dernier tag est v1.24.0 (18 novembre 2026); `main` est synchronisé depuis les sources privées et est en avance sur le tag, et l'instance publique exécute `main`.
 
 Le projet a grandi à partir d'un usage réel, pas d'une feuille de route: les variantes ralenties et accélérées des morceaux cassaient les tags et les pochettes jusqu'à ce que le filtre de candidats apprenne à les écarter; le mode groupes a été refait après des plaintes venant de vrais chats de groupe; le serveur Bot API local est apparu quand le plafond cloud de 50 Mo est devenu la limite réelle.
 
 Les limites, sans détour: la qualité de recherche dépend de la façon dont le LLM vous comprend, et quand il doute, il pose une question de clarification au lieu de deviner; yt-dlp repose sur les rouages internes de YouTube, donc quand YouTube change quelque chose, les téléchargements peuvent casser jusqu'à ce qu'un build nouveau corrige le problème (l'image Docker prend les builds nightly, une installation depuis les sources reçoit la version stable de pip); il vous faut vos propres clés API pour la passerelle LLM (Last.fm aussi, si vous voulez la couche de métadonnées); et le rythme des correctifs est celui d'une seule personne.
+
+## Miroir et signalements de bugs
+
+Ce dépôt est un miroir en lecture seule: il est régénéré à partir des sources privées à chaque version, donc une pull request ne peut pas être fusionnée telle quelle (le mainteneur les lit toutes et reporte ce qui convient). Les rapports de bugs sont les bienvenus dans [Issues](https://github.com/vonavikon/music-search-mate-bot/issues). Pour un mauvais titre, ajoutez votre requête, le titre obtenu et celui que vous cherchiez. Problèmes de sécurité: écrivez en privé via la [page de contact](https://musicsearchmate.pro/contact) plutôt qu'un issue public.
 
 ## Licence
 

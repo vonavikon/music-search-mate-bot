@@ -1,10 +1,10 @@
 """Tests for the soundtrack fact-stop in FromSourcePipeline.
 
-Failure shape: a weak from_source pool delivers a soundtrack hit from the
-wrong movie (twenty one pilots "Heathens" from Suicide Squad) for a
-Madagascar 2 scene hunt, with outcome "ok": the ranker scored "a soundtrack
-from a movie" that is not THE movie. The contract under test (the decide
-point, AFTER the rank tail):
+Failure shape, a request of this shape: a weak from_source pool delivers a
+soundtrack hit from the wrong movie (twenty one pilots "Heathens" from
+Suicide Squad) for a Madagascar 2 scene hunt, with outcome "ok": the ranker
+scored "a soundtrack from a movie" that is not THE movie. The contract under
+test (the decide point, AFTER the rank tail):
 
   - GATE: fires only when a reference SOURCE name is present (tolerantly
     read from whichever anchor field carries it; the exact key is the
@@ -92,9 +92,9 @@ def _rank_json(ranked=None, best_index=0, confidence="medium",
 
 
 def _weak_pool():
-    """The prod-case pool: the WRONG-movie candidate on top of a weak field
-    (enrich gives no canonical fields - the autouse patch - so the
-    verification label falls back to channel/title)."""
+    """The pool for a request of this shape: the WRONG-movie candidate on
+    top of a weak field (enrich gives no canonical fields - the autouse
+    patch - so the verification label falls back to channel/title)."""
     return [
         {"video_id": "v1", "title": "Heathens",
          "channel": "twenty one pilots - Topic", "duration": 190,
@@ -166,7 +166,7 @@ _FACTSTOP_NO = {"in_soundtrack": False, "sure": True,
                 "soundtrack_songs": _MAD2_SONGS}
 _FACTSTOP_YES = {"in_soundtrack": True, "sure": True,
                  "soundtrack_songs": _MAD2_SONGS}
-# The exact verification question for the prod-case pick (label from the
+# The exact verification question for the pick in this case (label from the
 # channel minus "- Topic" + the title; enrich gave nothing canonical).
 _EXPECTED_Q = ('Есть ли песня "twenty one pilots - Heathens" в официальном '
                'саундтреке "Madagascar 2"? Ответь строго JSON: '
@@ -187,7 +187,7 @@ async def test_low_score_sonar_false_stops_delivery_and_names_songs(
     bothub_client._sonar_model = "sonar"
     with caplog.at_level(logging.INFO, logger="bot.llm_search"):
         out, captured = await _run(
-            bothub_client, "песня из мадагаскар 2 где шницели падали на алекса",
+            bothub_client, "трек из мадагаскара 2 где алексу во сне летят шницели",
             _extract_json(source=_MAD2), _weak_pool(),
             rank=_rank_json(ranked=[
                 {"video_id": "v1", "score": 0.35, "rationale": "Саундтрек фильма."},
@@ -231,7 +231,7 @@ async def test_low_score_sonar_true_delivers(bothub_client, caplog):
     bothub_client._sonar_model = "sonar"
     with caplog.at_level(logging.INFO, logger="bot.llm_search"):
         out, captured = await _run(
-            bothub_client, "песня из мадагаскар 2 где шницели падали на алекса",
+            bothub_client, "трек из мадагаскара 2 где алексу во сне летят шницели",
             _extract_json(source=_MAD2), _weak_pool(),
             rank=_rank_json(confidence="medium"), factstop=_FACTSTOP_YES)
 
@@ -251,7 +251,7 @@ async def test_high_score_no_verification_call(bothub_client):
     is zero (the ground call is a different gen_name and still allowed)."""
     bothub_client._sonar_model = "sonar"
     out, captured = await _run(
-        bothub_client, "песня из мадагаскар 2 где шницели падали на алекса",
+        bothub_client, "трек из мадагаскара 2 где алексу во сне летят шницели",
         _extract_json(source=_MAD2), _weak_pool(),
         rank=_rank_json(ranked=[
             {"video_id": "v1", "score": 0.95, "rationale": "Тот самый трек."},
@@ -275,7 +275,7 @@ async def test_garbage_answer_low_score_honest_path(bothub_client):
     the honest clarify path (no songs to name) returns instead."""
     bothub_client._sonar_model = "sonar"
     out, captured = await _run(
-        bothub_client, "песня из мадагаскар 2 где шницели падали на алекса",
+        bothub_client, "трек из мадагаскара 2 где алексу во сне летят шницели",
         _extract_json(source=_MAD2), _weak_pool(),
         rank=_rank_json(ranked=[
             {"video_id": "v1", "score": 0.20, "rationale": "Саундтрек фильма."},
@@ -299,7 +299,7 @@ async def test_exception_mid_score_delivers_with_unsure_log(
     bothub_client._sonar_model = "sonar"
     with caplog.at_level(logging.INFO, logger="bot.llm_search"):
         out, captured = await _run(
-            bothub_client, "песня из мадагаскар 2 где шницели падали на алекса",
+            bothub_client, "трек из мадагаскара 2 где алексу во сне летят шницели",
             _extract_json(source=_MAD2), _weak_pool(),
             rank=_rank_json(ranked=[
                 {"video_id": "v1", "score": 0.30, "rationale": "Саундтрек фильма."},
@@ -346,7 +346,7 @@ async def test_low_confidence_triggers_at_high_score(bothub_client):
     Sonar says yes -> delivered, one call."""
     bothub_client._sonar_model = "sonar"
     out, captured = await _run(
-        bothub_client, "песня из мадагаскар 2 где шницели падали на алекса",
+        bothub_client, "трек из мадагаскара 2 где алексу во сне летят шницели",
         _extract_json(source=_MAD2), _weak_pool(),
         rank=_rank_json(ranked=[
             {"video_id": "v1", "score": 0.50, "rationale": "Саундтрек фильма."},
@@ -381,7 +381,7 @@ async def test_provenance_source_value_is_not_a_source(bothub_client):
     (ref_resolved's contract), never a film title: the gate stays off."""
     bothub_client._sonar_model = "sonar"
     out, captured = await _run(
-        bothub_client, "песня из мадагаскар 2",
+        bothub_client, "трек из мадагаскара 2",
         _extract_json(source="llm"), _weak_pool(),
         rank=_rank_json(confidence="low"), factstop=_FACTSTOP_NO)
 
@@ -404,7 +404,7 @@ async def test_sonar_disabled_skips_verification(bothub_client):
     weak pool delivers as the rank tail decided), no sonar-factstop call."""
     assert not bothub_client.sonar_enabled
     out, captured = await _run(
-        bothub_client, "песня из мадагаскар 2",
+        bothub_client, "трек из мадагаскара 2",
         _extract_json(source=_MAD2), _weak_pool(),
         rank=_rank_json(confidence="low"))
 
@@ -421,7 +421,7 @@ async def test_rank_already_clarifying_skips_verification(bothub_client):
     gate skips and the tail's own clarify question survives."""
     bothub_client._sonar_model = "sonar"
     out, captured = await _run(
-        bothub_client, "песня из мадагаскар 2",
+        bothub_client, "трек из мадагаскара 2",
         _extract_json(source=_MAD2), _weak_pool(),
         rank=_rank_json(confidence="low", need_clarify=True,
                         clarify_question="Из какого фильма трек?"),
@@ -481,8 +481,8 @@ async def test_analog_chain_skips_factstop(bothub_client):
                 return entries
             mock_yt.side_effect = cap
             ctx = PipelineContext(
-                description="Аналог песенки из Мадагаскара 2, когда шницели "
-                            "падали на Алекса",
+                description="Аналог мелодии из Мадагаскара 2, где Алексу снятся "
+                            "летящие шницели",
                 metadata_svc=_MetaSvc(), bothub=bothub_client,
                 extract=_extract_json(source=_MAD2),
                 t_start=time.perf_counter(), t_extract=0.05)

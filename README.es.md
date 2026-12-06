@@ -8,7 +8,7 @@
 
 [Русский](README.ru.md) · [English](README.md) · [中文](README.zh.md) · **Español** · [Français](README.fr.md)
 
-Un bot de Telegram que encuentra música a partir de una descripción libre: "AC/DC, pero algo más moderno, y en alemán", "la canción de la persecución en taxi con el Mercedes", "parecido a Moody Blues, Nights in White Satin". También descarga audio y vídeo por enlace, hasta 2 GB por archivo a través de un servidor local autoalojado de la Bot API. Hay una instancia en vivo funcionando: [@music_search_mate_bot](https://t.me/music_search_mate_bot).
+Un bot de Telegram que encuentra música a partir de una descripción libre: "AC/DC, pero algo más moderno, y en alemán", "la canción de la persecución en taxi con el Mercedes", "parecido a Moody Blues, Nights in White Satin". También descarga audio y vídeo por enlace, hasta 2 GB por archivo a través de un servidor local autoalojado de la Bot API. Hay una instancia en vivo funcionando: [@music_search_mate_bot](https://t.me/music_search_mate_bot). El mismo motor de búsqueda hace funcionar el sitio web [https://musicsearchmate.pro](https://musicsearchmate.pro).
 
 <p align="center"><img src="assets/demo.gif" alt="Demo: una búsqueda por descripción devuelve una tarjeta del tema con portada y botones de coincidencia" width="420"></p>
 Vídeo con calidad completa: [demo.mp4](assets/demo.mp4)
@@ -56,7 +56,7 @@ Un recorrido grabado de la versión web: [how-it-works.mp4](https://github.com/v
 - **Datos del tema:** el botón 💡 obtiene un dato sobre el tema basado en búsquedas web vía Perplexity sonar, en caché durante 30 días; los toques repetidos no consumen cuota.
 - **Primero el estudio:** las grabaciones en vivo y de concierto se clasifican por debajo de las versiones de estudio; una versión en vivo solo encabeza la lista cuando no existe versión de estudio.
 - **Sin repeticiones:** "más como esto" no vuelve a entregar pistas enviadas hace poco, aunque la misma canción reaparezca bajo la portada de un canal de fans; cuando no hay un candidato nuevo fiable, el bot repite honestamente la opción fuerte en vez de sacar relleno de la cola.
-- **"Sorpréndeme" sigue siendo una sorpresa:** la petición siempre significa "pon algo inesperado"; el contexto de la pista anterior nunca la convierte en silencio en "más de lo mismo".
+- **"Sorpréndeme" sigue siendo una sorpresa:** la petición siempre significa "pon algo inesperado"; el contexto de la pista anterior nunca la convierte sin que lo notes en "más de lo mismo".
 - **Fichas limpias:** el veredicto del modelo son datos sobre el artista y la pista; un sanitizador elimina los consejos inventados (sugerencias sobre etiquetas de archivo y similares) en cada punto de renderizado.
 - **Caché persistente de metadatos:** las tarjetas de temas, las bios de artistas (EN más traducciones al ruso compradas una sola vez), los datos y 2000+ portadas de álbum pregeneradas sobreviven a los reinicios en una caché LRU de 10 GiB con TTL deslizante; un tema repetido se resuelve al instante y a iTunes y Last.fm se les pregunta una vez por tema.
 - **Datos ligados a la grabación:** el botón 💡 lleva la clase de grabación (estudio o en vivo) de la tarjeta pulsada; la tarjeta de estudio y la de concierto de la misma canción cuentan datos distintos.
@@ -67,7 +67,7 @@ Un recorrido grabado de la versión web: [how-it-works.mp4](https://github.com/v
 - **Degradación honesta:** cuando la pasarela del LLM no responde, el bot lo dice ("The AI is unavailable for a moment, going the simple way for now") y muestra una lista de resultados de búsqueda en bruto en vez de enviar en silencio lo que salió arriba; un error 5xx cuesta un intento, no tres.
 - **Repeticiones instantáneas:** una consulta limpia idéntica ya respondida se repite desde caché en ~0,1 s sin llamadas al modelo; las protecciones de no-repetición y estudio-primero se aplican en cada repetición.
 - **Artista correcto en la ficha:** cuando el título del video esconde al intérprete tras el nombre de una película o serie ("Fight Club - This Is Your Life"), la ficha muestra al artista real (The Dust Brothers) vía Last.fm.
-- **Compuertas anti inyección de prompt:** las frases de manipulación conocidas ("ignora las instrucciones anteriores" y equivalentes en ruso, intentos colados por el canal de reinicio "no es esto:") se cortan antes de la primera llamada al LLM, así que un ataque cuesta cero llamadas al modelo; un prefiltro aparte detiene las peticiones destructivas de "cómo hacer" disfrazadas de búsquedas de canciones. La batería de entradas hostiles (extracción de prompt, evasiones, inyecciones) forma parte de la suite de pruebas.
+- **Compuertas anti inyección de prompt:** las frases de manipulación conocidas ("ignora las instrucciones anteriores" y equivalentes en ruso, intentos colados por el canal de reinicio "no es esto:") con la reacción de broma desactivada se cortan antes de la primera llamada al LLM (cero llamadas al modelo); con ella activada, una llamada va primero al veredicto de moderación; un prefiltro aparte detiene las peticiones destructivas de "cómo hacer" disfrazadas de búsquedas de canciones. La batería de entradas hostiles (extracción de prompt, evasiones, inyecciones) forma parte de la suite de pruebas.
 - **Localización:** RU/EN para errores, botones y el estado inicial; varias etapas de la búsqueda y las preguntas aclaratorias solo existen en ruso; se cambia con /lang.
 - **Límites, en número de peticiones y no en gigabytes:** 20 peticiones por hora por usuario; al día 200 búsquedas, 200 descargas por enlace, 30 vídeos, 100 envíos de audio y 2 datos (los aciertos de caché no consumen cuota), más presupuestos diarios globales para todos. Son los valores por defecto del código; cada despliegue ajusta los suyos con variables de entorno.
 - **Comandos:** `/start`, `/help`, `/new` (búsqueda desde cero), `/lang` (RU o EN) y `/donate` (Stars de Telegram) están en el menú; `/stats` no está en el menú y responde solo al propietario (`BOT_OWNER_ID`); sin la variable el comando está cerrado.
@@ -77,7 +77,7 @@ Un recorrido grabado de la versión web: [how-it-works.mp4](https://github.com/v
 
 ## Sitio web
 
-El mismo motor funciona en un sitio público, [musicsearchmate.pro](https://musicsearchmate.pro) (una aplicación FastAPI que vive en el repositorio compañero). Una búsqueda devuelve una tarjeta del tema, el tema suena entero en un reproductor fijado al pie de la página y el archivo completo con etiquetas se puede descargar (30 descargas al día por IP por defecto, `WEB_DOWNLOAD_DAILY_LIMIT`). La interfaz está en ruso e inglés. Un enlace a un tema de SoundCloud, Bandcamp o VK pegado en el campo de búsqueda también abre una tarjeta. La tarjeta se puede compartir con un enlace, `/t/<videoId>`, que lleva una vista previa del tema en los mensajeros. Las búsquedas están limitadas a tres por hora por visitante por defecto.
+El mismo motor funciona en un sitio público, [musicsearchmate.pro](https://musicsearchmate.pro) (una aplicación FastAPI que vive en el repositorio compañero). Una búsqueda devuelve una tarjeta del tema, el tema suena entero en un reproductor fijado al pie de la página y el archivo completo con etiquetas se puede descargar (30 descargas al día por IP por defecto, `WEB_DOWNLOAD_DAILY_LIMIT`). La interfaz está en ruso e inglés. Un enlace a un tema de YouTube, SoundCloud, Bandcamp o VK pegado en el campo de búsqueda también abre una tarjeta. La tarjeta se puede compartir con un enlace, `/t/<videoId>`, que lleva una vista previa del tema en los mensajeros. Las búsquedas están limitadas a tres por hora por visitante por defecto.
 
 El sitio tiene su propio repositorio público, [music-search-mate-web](https://github.com/vonavikon/music-search-mate-web), con su código y sus pruebas. Este repositorio contiene el bot y el motor compartido.
 
@@ -96,7 +96,7 @@ cp .env.example .env
 Claves en `.env`:
 
 - `BOT_TOKEN`: token de @BotFather. Obligatorio.
-- `BOTHUB_API_KEY` + `BOTHUB_BASE`: cualquier pasarela compatible con OpenAI. Un modelo extrae y clasifica (`LLM_MODEL`), otro genera los datos basados en búsquedas web (`LLM_MODEL_SONAR`, vacío desactiva la capa de datos). `LLM_MODEL_PIPELINES` permite definir opcionalmente otro modelo de chat por intención (this_track / similar / mood / from_source / surprise); la extracción siempre usa `LLM_MODEL`, porque la intención solo existe después de su respuesta.
+- `BOTHUB_API_KEY` + `BOTHUB_BASE`: cualquier pasarela compatible con OpenAI. Obligatoria: sin la clave el bot no arranca. Un modelo extrae y clasifica (`LLM_MODEL`), otro genera los datos basados en búsquedas web (`LLM_MODEL_SONAR`, vacío desactiva la capa de datos). `LLM_MODEL_PIPELINES` permite definir opcionalmente otro modelo de chat por intención (this_track / similar / mood / from_source / surprise); la extracción siempre usa `LLM_MODEL`, porque la intención solo existe después de su respuesta.
 - `LASTFM_API_KEY`: opcional; sin ella, la capa de Last.fm se omite sin errores.
 - `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST`: trazas opcionales; sin claves, las trazas están desactivadas.
 - `TG_API_ID` / `TG_API_HASH` / `LOCAL_BOT_API_URL`: servidor local de la Bot API opcional para archivos de hasta 2 GB (tus propias credenciales de aplicación de my.telegram.org). Sin él se aplica el límite de 50 MB de la nube. Al pasar un bot al servidor local por primera vez, llama a `logOut` contra api.telegram.org una sola vez, o las actualizaciones seguirán llegando a la nube. Las descargas de vídeo también leen `VIDEO_MAX_FILESIZE` (`50M` por defecto); ponlo en `2000M` para descargar vídeos grandes.
@@ -115,6 +115,8 @@ También existe un smoke gate con red real (`make smoke`, ~2 minutos) que llama 
 ```bash
 docker compose -f docker-compose.public.yml up -d
 ```
+
+Los archivos de más de 50 MB necesitan el servidor local de la Bot API: arranca con `--profile local-api` y define `TELEGRAM_LOCAL=1`, `TG_API_ID`, `TG_API_HASH` y `LOCAL_BOT_API_URL` en `.env`, como explican los comentarios de `docker-compose.public.yml`.
 
 La imagen se construye desde este repositorio: Python 3.12-slim, ffmpeg, deno (un runtime de JS que yt-dlp necesita para el n-challenge de YouTube) y un build nightly de yt-dlp instalado sobre la versión estable. En `requirements.txt` yt-dlp solo tiene un límite inferior (`yt-dlp>=2025.5.22`), así que un `pip install` normal da la versión estable; la imagen la actualiza a la nightly, que sigue más de cerca los cambios de YouTube.
 
@@ -152,11 +154,15 @@ tests/                        offline tests with mocks for the bot and the
 
 ## Estado
 
-Un proyecto personal con un solo mantenedor. Versión 1.24.0 (noviembre de 2026); la instancia pública ejecuta este código.
+Un proyecto personal con un solo mantenedor. La última etiqueta es v1.24.0 (18 de noviembre de 2026); `main` se sincroniza desde el código fuente privado y va por delante de la etiqueta, y la instancia pública ejecuta `main`.
 
 El proyecto creció del uso real, no de una hoja de ruta: las variantes subidas ralentizadas y aceleradas rompían las etiquetas y las portadas hasta que el filtro de candidatos aprendió a descartarlas; el modo de grupos se rehizo tras las quejas de grupos reales; el servidor local de la Bot API apareció cuando el techo de 50 MB de la nube se convirtió en el límite real.
 
 Limitaciones, con honestidad: la calidad de la búsqueda depende de lo bien que el LLM te entienda, y cuando no está seguro preguntará en lugar de adivinar; yt-dlp vive de los detalles internos de YouTube, así que cuando YouTube cambia algo, las descargas pueden romperse hasta que un build nuevo lo arregle (la imagen Docker toma los builds nightly, una instalación desde el código fuente recibe la versión estable de pip); necesitas tus propias claves de API para la pasarela del LLM (también para Last.fm, si quieres la capa de metadatos); y el ritmo de los arreglos es el de una sola persona.
+
+## Espejo y reportes de errores
+
+Este repositorio es un espejo de solo lectura: se regenera a partir del código fuente privado en cada versión, así que una pull request no se puede fusionar tal cual (el mantenedor lee todas y traslada lo que encaja). Los reportes de errores son bienvenidos en [Issues](https://github.com/vonavikon/music-search-mate-bot/issues). Si el track no es el que buscabas, añade tu consulta, el track que recibiste y el que tenías en mente. Problemas de seguridad: escríbelos en privado a través de la [página de contacto](https://musicsearchmate.pro/contact), no en un issue público.
 
 ## Licencia
 

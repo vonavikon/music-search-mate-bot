@@ -1,14 +1,15 @@
 name: tests
 
-# Unit tests. No network needed: external calls (LLM gateway, yt-dlp, Telegram,
-# Last.fm, Langfuse) are mocked in the tests, no keys required.
+# Bot and engine tests. No network needed: external calls (LLM gateway,
+# yt-dlp, Telegram, Last.fm, Langfuse) are mocked in the tests, no keys
+# required.
 
 permissions:
   contents: read
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -17,8 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # actions/checkout v4.4.0, actions/setup-python v5.6.0: pinned by commit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
       - name: Install dependencies
@@ -27,21 +31,3 @@ jobs:
           pip install -r requirements.txt -r requirements-dev.txt
       - name: Tests
         run: python -m pytest tests/ --tb=short -q
-
-      # A red run reaches the owner: this step sends the alert. The gate on
-      # the deploy side lives with the private deploy scripts.
-      - name: Telegram alert to owner on failure
-        # Public mirror (music-search-mate) has neither secret: skip there.
-        if: failure() && github.event.repository.private
-        env:
-          # Alert bot token: ALERT_BOT_TOKEN, MSM_DEV_BOT_TOKEN as the fallback.
-          TG_TOKEN: ${{ secrets.ALERT_BOT_TOKEN || secrets.MSM_DEV_BOT_TOKEN }}
-          # The chat id is a repository variable, not a secret.
-          TG_CHAT_ID: ${{ vars.ALERT_CHAT_ID }}  # repository variable, not a secret
-        run: |
-          set +x  # lines below expand the bot token: never echo them
-          TEXT="CI RED: ${GITHUB_REPOSITORY} run ${GITHUB_RUN_ID} on ${GITHUB_REF_NAME}: job ${GITHUB_JOB} - ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          curl -fsS --max-time 15 --retry 2 -o /dev/null \
-            --data-urlencode "chat_id=${TG_CHAT_ID}" \
-            --data-urlencode "text=${TEXT}" \
-            "https://api.telegram.org/bot${TG_TOKEN}/sendMessage"

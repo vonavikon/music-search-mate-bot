@@ -8,7 +8,7 @@
 
 [Русский](README.ru.md) · **English** · [中文](README.zh.md) · [Español](README.es.md) · [Français](README.fr.md)
 
-A Telegram bot that finds music from a free-form description: "AC/DC, but something more modern, and in German", "the song from the taxi chase with the Mercedes", "similar to Moody Blues, Nights in White Satin". It also downloads audio and video by link, up to 2 GB per file through a self-hosted local Bot API server. A live instance is running: [@music_search_mate_bot](https://t.me/music_search_mate_bot).
+A Telegram bot that finds music from a free-form description: "AC/DC, but something more modern, and in German", "the song from the taxi chase with the Mercedes", "similar to Moody Blues, Nights in White Satin". It also downloads audio and video by link, up to 2 GB per file through a self-hosted local Bot API server. A live instance is running: [@music_search_mate_bot](https://t.me/music_search_mate_bot). The same search engine runs the web site, [https://musicsearchmate.pro](https://musicsearchmate.pro).
 
 <p align="center"><img src="assets/demo.gif" alt="Demo: a search by description returns a track card with artwork and match buttons" width="420"></p>
 Full quality video: [demo.mp4](assets/demo.mp4)
@@ -75,7 +75,7 @@ A recorded walkthrough of the web version: [how-it-works.mp4](https://github.com
 
 ## Web site
 
-The same engine runs a public web site, [musicsearchmate.pro](https://musicsearchmate.pro) (a FastAPI app that lives in the companion repository). A search returns a track card, the whole track plays in a player docked at the bottom of the page, and the full tagged file can be downloaded (30 downloads a day per IP by default, `WEB_DOWNLOAD_DAILY_LIMIT`). The interface is in Russian and English. A link to a track on SoundCloud, Bandcamp or VK pasted into the search field opens a card too. A card can be shared by a link, `/t/<videoId>`, which comes with a track preview in messengers. Searches are limited to three an hour per visitor by default.
+The same engine runs a public web site, [musicsearchmate.pro](https://musicsearchmate.pro) (a FastAPI app that lives in the companion repository). A search returns a track card, the whole track plays in a player docked at the bottom of the page, and the full tagged file can be downloaded (30 downloads a day per IP by default, `WEB_DOWNLOAD_DAILY_LIMIT`). The interface is in Russian and English. A link to a track on YouTube, SoundCloud, Bandcamp or VK pasted into the search field opens a card too. A card can be shared by a link, `/t/<videoId>`, which comes with a track preview in messengers. Searches are limited to three an hour per visitor by default.
 
 The site has its own public repository, [music-search-mate-web](https://github.com/vonavikon/music-search-mate-web), with its code and tests. This repository ships the bot and the shared engine.
 
@@ -94,7 +94,7 @@ cp .env.example .env
 Keys in `.env`:
 
 - `BOT_TOKEN`: token from @BotFather. Required.
-- `BOTHUB_API_KEY` + `BOTHUB_BASE`: any OpenAI-compatible gateway. One model extracts and ranks (`LLM_MODEL`), another does web-grounded facts (`LLM_MODEL_SONAR`, empty disables the fact layer). `LLM_MODEL_PIPELINES` optionally sets a different chat model per intent (this_track / similar / mood / from_source / surprise); extraction always runs on `LLM_MODEL`, since the intent only exists after it answers.
+- `BOTHUB_API_KEY` + `BOTHUB_BASE`: any OpenAI-compatible gateway. Required: without the key the bot does not start. One model extracts and ranks (`LLM_MODEL`), another does web-grounded facts (`LLM_MODEL_SONAR`, empty disables the fact layer). `LLM_MODEL_PIPELINES` optionally sets a different chat model per intent (this_track / similar / mood / from_source / surprise); extraction always runs on `LLM_MODEL`, since the intent only exists after it answers.
 - `LASTFM_API_KEY`: optional; without it the Last.fm layer is skipped gracefully.
 - `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST`: optional tracing; without keys tracing is off.
 - `TG_API_ID` / `TG_API_HASH` / `LOCAL_BOT_API_URL`: optional local Bot API server for files up to 2 GB (your own app credentials from my.telegram.org). Without it the 50 MB cloud limit applies. When switching a bot to the local server for the first time, call `logOut` against api.telegram.org once, or updates keep going to the cloud. Video downloads also read `VIDEO_MAX_FILESIZE` (default `50M`); set it to `2000M` to get large videos.
@@ -113,6 +113,8 @@ There is also a real-network smoke gate (`make smoke`, ~2 minutes) that hits the
 ```bash
 docker compose -f docker-compose.public.yml up -d
 ```
+
+Files larger than 50 MB need the local Bot API server: start with `--profile local-api` and set `TELEGRAM_LOCAL=1`, `TG_API_ID`, `TG_API_HASH` and `LOCAL_BOT_API_URL` in `.env`, as the comments in `docker-compose.public.yml` explain.
 
 The image is built from this repository: Python 3.12-slim, ffmpeg, deno (a JS runtime yt-dlp needs for YouTube's n-challenge), and a nightly yt-dlp build installed on top of the stable release. `requirements.txt` only sets a lower bound for yt-dlp (`yt-dlp>=2025.5.22`), so a plain `pip install` gives the stable release; the image upgrades it to the nightly, which tracks YouTube changes faster.
 
@@ -150,11 +152,15 @@ tests/                        offline tests with mocks for the bot and the
 
 ## Status
 
-A pet project with one maintainer. Version 1.24.0 (November 2026); the public instance runs this code.
+A pet project with one maintainer. The latest tag is v1.24.0 (18 November 2026); `main` is synced from the private source and is ahead of the tag, and the public instance runs `main`.
 
 The project grew from real usage, not a roadmap: slowed-down and sped-up upload variants were breaking tags and artwork until the candidate filter learned to drop them; group mode was rebuilt after complaints from live group chats; the local Bot API server appeared when the 50 MB cloud ceiling became the actual limit.
 
 Limitations, honestly: search quality depends on how well the LLM understands you, and when it is unsure it will ask back instead of guessing; yt-dlp lives on YouTube internals, so when YouTube changes something, downloads can break until a new build fixes it (the Docker image takes the nightly builds, a source install gets the stable release from pip); you need your own API keys for the LLM gateway (Last.fm too, if you want the metadata layer); and the pace of fixes is one person's.
+
+## Mirror and bug reports
+
+This repository is a read-only mirror: it is regenerated from the private source on every release, so a pull request cannot be merged as is (the maintainer reads every one and ports what fits). Bug reports are welcome in [Issues](https://github.com/vonavikon/music-search-mate-bot/issues). For a wrong track, add your query, the track you got and the one you meant. Security problems: please write privately through the [contact page](https://musicsearchmate.pro/contact) instead of a public issue.
 
 ## License
 

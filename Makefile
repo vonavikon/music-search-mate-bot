@@ -1,4 +1,4 @@
-# music-search-bot test pipeline
+# Music Search Mate test pipeline
 # Gate 1: make test: the full pytest suite in tests/ (takes minutes, 30 s timeout per
 #   test, needs pytest-timeout); external services are mocked (tests/conftest.py)
 # Gate 2: make smoke / make smoke-fast: tests/smoke_runner.py runs live search

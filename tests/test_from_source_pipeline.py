@@ -164,8 +164,8 @@ async def _run(bothub_client, description, extract, entries, rank=None,
 
 _SONAR_HIT = {"artist": "Ref Band", "track": "Source Song", "sure": True}
 _CONCRETE = "Ref Band - Source Song"
-_PROD_DESCRIPTION = ("Аналог песенки из Магасскао, "
-                     "когда на Алекса во сне падали шницели")
+_PROD_DESCRIPTION = ("Аналог мелодии из Мадагаскара, "
+                     "где Алексу снятся летящие шницели")
 
 
 def _ref_entries():
@@ -243,11 +243,11 @@ async def test_e2e_sonar_concrete_first_and_from_source_prompt(bothub_client):
 
 @pytest.mark.asyncio
 async def test_analog_chain_similar_mode_reference_banned(bothub_client):
-    """The recorded case end to end: marker + sonar hit -> the getSimilar
-    neighbors lead discovery (the reference self-excluded), the reference
-    upload is banned from the best EVEN THOUGH LLM#2 ranked it first, the
-    rank call receives SYSTEM_RANK_SIMILAR, and SearchOut.intent stays
-    "from_source" (analytics keep the source scenario)."""
+    """A request of this shape end to end: marker + sonar hit -> the
+    getSimilar neighbors lead discovery (the reference self-excluded), the
+    reference upload is banned from the best EVEN THOUGH LLM#2 ranked it
+    first, the rank call receives SYSTEM_RANK_SIMILAR, and SearchOut.intent
+    stays "from_source" (analytics keep the source scenario)."""
     bothub_client._sonar_model = "sonar"
     svc = _MetaSvc(neighbors=["Neighbor One", "Neighbor Two", "Ref Band",
                               "Neighbor Three"])
@@ -303,14 +303,14 @@ async def test_analog_marker_sonar_miss_keeps_plain_flow(bothub_client):
     getSimilar, no reference populated."""
     bothub_client._sonar_model = "sonar"
     svc = _MetaSvc()
-    extract = _extract_json(queries=["magasskao song", "schnitzel dream scene"])
+    extract = _extract_json(queries=["madagascar song", "schnitzel dream scene"])
 
     out, captured = await _run(
         bothub_client, _PROD_DESCRIPTION, extract, _yt_entries(),
         sonar={"artist": "Кто-то", "track": "", "sure": False}, metadata_svc=svc)
 
     assert "sonar-ground" in [g for g, _ in captured["calls"]]  # the attempt was made
-    assert captured["queries"] == ["magasskao song", "schnitzel dream scene"]
+    assert captured["queries"] == ["madagascar song", "schnitzel dream scene"]
     assert [s for g, s in captured["calls"] if g == "llm-rank"] == [SYSTEM_RANK_FROM_SOURCE]
     assert out.intent == "from_source"
     assert svc.calls == []
@@ -323,13 +323,13 @@ async def test_sonar_disabled_no_sonar_call_even_with_marker(bothub_client):
     """The layer is off (empty sonar model): not a single sonar call: the
     marker alone never fires the chain (no resolution to chain from)."""
     assert not bothub_client.sonar_enabled
-    extract = _extract_json(queries=["magasskao song"])
+    extract = _extract_json(queries=["madagascar song"])
 
     out, captured = await _run(
         bothub_client, _PROD_DESCRIPTION, extract, _yt_entries())
 
     assert [g for g, _ in captured["calls"]] == ["llm-rank"]
-    assert captured["queries"] == ["magasskao song"]
+    assert captured["queries"] == ["madagascar song"]
     assert [s for g, s in captured["calls"] if g == "llm-rank"] == [SYSTEM_RANK_FROM_SOURCE]
     assert out.intent == "from_source"
     assert len(out.candidates) == 3
@@ -338,7 +338,7 @@ async def test_sonar_disabled_no_sonar_call_even_with_marker(bothub_client):
 # ════ 3. the analog-marker regex ════
 
 @pytest.mark.parametrize("text", [
-    _PROD_DESCRIPTION,                       # the recorded case itself
+    _PROD_DESCRIPTION,                       # the request of this shape itself
     "Хочу похожее на трек из фильма Такси",
     "похож на тему из Пиратов Карибского моря",   # the bare short form
     "что-нибудь напоминающее музыку из сериала Друзья",
@@ -379,7 +379,7 @@ def test_from_source_pipeline_is_stateless():
 
 
 # ════ 5. scene-clip demotion ════
-# For «музыка из погони такси 2» (RU: "music from the Taxi 2 chase") the
+# For «трек из погони в такси 2» (RU: "track from the Taxi 2 chase") the
 # Film & Animation scene clip "Taxi 2 (La course)" takes llm-rank 0.95 over
 # the OST track at 0.85: the deterministic demotion must beat that LLM gap.
 
@@ -433,7 +433,7 @@ async def test_live_case_scene_clip_demoted_below_ost(bothub_client):
 
     with patch("services.search._extract_info_no_dl", side_effect=_film_enrich):
         out, captured = await _run(
-            bothub_client, "музыка из погони такси 2", _extract_json(),
+            bothub_client, "трек из погони в такси 2", _extract_json(),
             _live_entries(), rank=_live_rank())
 
     # the deterministic demotion beats the 0.95-vs-0.85 LLM gap
@@ -466,7 +466,7 @@ async def test_scene_title_words_demoted_without_category(bothub_client):
     ], best_index=0)
 
     # the autouse fixture keeps _extract_info_no_dl at None: no categories
-    out, _ = await _run(bothub_client, "музыка из погони такси 2",
+    out, _ = await _run(bothub_client, "трек из погони в такси 2",
                         _extract_json(), entries, rank=rank)
 
     assert out.candidates[out.best_index].video_id == _OST_ID
@@ -832,7 +832,7 @@ async def _run_escalated(bothub_client, description, extract, entries, rank=None
     return out, captured
 
 
-_IM2_DESC = "дай мне песню из железного человека 2 фильм где он создает ускоритель части"
+_IM2_DESC = "подскажи трек из фильма железный человек 2 где герой собирает ускоритель частиц"
 _IM2_REJECTED = ["Iron Man 2 Soundtrack [John Debney - New Element / Particle Accelerator]"]
 
 

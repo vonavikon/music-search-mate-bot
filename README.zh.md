@@ -8,7 +8,7 @@
 
 [Русский](README.ru.md) · [English](README.md) · **中文** · [Español](README.es.md) · [Français](README.fr.md)
 
-一个能根据自由文字描述找到音乐的 Telegram 机器人："AC/DC，但要更现代一点的，用德语唱的"、"出租车追奔驰那场追车戏里的那首歌"、"和 Moody Blues 的 Nights in White Satin 相似的"。它还能按链接下载音频和视频，通过自托管的本地 Bot API 服务器，单文件最大 2 GB。目前有一个在线实例在运行：[@music_search_mate_bot](https://t.me/music_search_mate_bot)。
+一个能根据自由文字描述找到音乐的 Telegram 机器人："AC/DC，但要更现代一点的，用德语唱的"、"出租车追奔驰那场追车戏里的那首歌"、"和 Moody Blues 的 Nights in White Satin 相似的"。它还能按链接下载音频和视频，通过自托管的本地 Bot API 服务器，单文件最大 2 GB。目前有一个在线实例在运行：[@music_search_mate_bot](https://t.me/music_search_mate_bot)。 同一套搜索引擎也驱动着网站 [https://musicsearchmate.pro](https://musicsearchmate.pro)。
 
 <p align="center"><img src="assets/demo.gif" alt="演示：按描述搜索，返回带封面和匹配按钮的曲目卡片" width="420"></p>
 完整画质视频：[demo.mp4](assets/demo.mp4)
@@ -67,7 +67,7 @@
 - **诚实的降级：** LLM 网关不可用时，机器人会明说（"The AI is unavailable for a moment, going the simple way for now"），并展示一份原始搜索结果列表，而不是悄悄把排在前面的直接发出去；一次 5xx 只消耗一次尝试，而不是三次。
 - **瞬间重复响应：** 对同一个已回答过的干净查询，缓存直接回放，约 0.1 秒且零模型调用；每次回放仍执行个人去重与“录音室优先”守护。
 - **卡片上的正确艺术家：** 当视频标题用影视名掩盖表演者（“Fight Club - This Is Your Life”）时，卡片通过 Last.fm 显示真正的艺术家（The Dust Brothers）。
-- **提示注入防护：** 已知的操纵话术（"忽略之前的指令" 及其俄语变体、借 "不对：" 重启通道夹带的尝试）在第一次 LLM 调用之前就被切断，攻击不消耗任何模型调用；另有预过滤器拦截伪装成找歌的破坏性"怎么做"类请求。敌对输入测试（提示提取、变形规避、注入）包含在测试套件中。
+- **提示注入防护：** 已知的操纵话术（"忽略之前的指令" 及其俄语变体、借 "不对：" 重启通道夹带的尝试）关闭玩笑回应时，它们在第一次 LLM 调用之前就被切断（零模型调用）；开启时，会先有一次调用用于审核判定；另有预过滤器拦截伪装成找歌的破坏性"怎么做"类请求。敌对输入测试（提示提取、变形规避、注入）包含在测试套件中。
 - **本地化：** 错误、按钮和开场状态有 RU/EN 两种语言；部分搜索阶段和澄清式问题只有俄语；用 /lang 切换。
 - **限额按次数计、不按流量：** 每用户每小时 20 次请求；每天 200 次搜索、200 次链接下载、30 个视频、100 次音频发送和 2 条小知识（缓存命中不计入），另有面向所有用户的全局每日预算。这些是代码里的默认值；实际部署可以通过环境变量设成自己的数值。
 - **命令：** `/start`、`/help`、`/new`（从头开始一次新搜索）、`/lang`（RU 或 EN）和 `/donate`（Telegram Stars）都在菜单里；`/stats` 不在菜单里，只回应所有者（`BOT_OWNER_ID`）；不设置该变量时命令关闭。
@@ -77,7 +77,7 @@
 
 ## 网站
 
-同一个引擎还支撑着一个公开网站 [musicsearchmate.pro](https://musicsearchmate.pro)（一个 FastAPI 应用，放在配套仓库里）。搜索会返回曲目卡片，曲目在固定于页面底部的播放器里完整播放，带标签的完整文件可以下载（默认每个 IP 每天 30 次，`WEB_DOWNLOAD_DAILY_LIMIT`）。界面有俄语和英语。把 SoundCloud、Bandcamp 或 VK 的曲目链接粘进搜索框，同样会打开卡片。卡片可以通过链接 `/t/<videoId>` 分享，在即时通讯软件里会显示曲目预览。搜索默认限制为每位访客每小时三次。
+同一个引擎还支撑着一个公开网站 [musicsearchmate.pro](https://musicsearchmate.pro)（一个 FastAPI 应用，放在配套仓库里）。搜索会返回曲目卡片，曲目在固定于页面底部的播放器里完整播放，带标签的完整文件可以下载（默认每个 IP 每天 30 次，`WEB_DOWNLOAD_DAILY_LIMIT`）。界面有俄语和英语。把 YouTube、SoundCloud、Bandcamp 或 VK 的曲目链接粘进搜索框，同样会打开卡片。卡片可以通过链接 `/t/<videoId>` 分享，在即时通讯软件里会显示曲目预览。搜索默认限制为每位访客每小时三次。
 
 网站有自己的公开仓库 [music-search-mate-web](https://github.com/vonavikon/music-search-mate-web)，代码和测试都在里面。本仓库里放的是机器人和共享引擎。
 
@@ -96,7 +96,7 @@ cp .env.example .env
 `.env` 里的密钥：
 
 - `BOT_TOKEN`：来自 @BotFather 的 token。必填。
-- `BOTHUB_API_KEY` + `BOTHUB_BASE`：任意 OpenAI 兼容网关。一个模型负责提取与排序（`LLM_MODEL`），另一个负责有网络依据的小知识（`LLM_MODEL_SONAR`，留空则禁用小知识层）。`LLM_MODEL_PIPELINES` 可以按意图（this_track / similar / mood / from_source / surprise）指定另一个聊天模型；提取始终使用 `LLM_MODEL`，因为意图要在它回答之后才存在。
+- `BOTHUB_API_KEY` + `BOTHUB_BASE`：任意 OpenAI 兼容网关。必填：没有这个密钥机器人无法启动。一个模型负责提取与排序（`LLM_MODEL`），另一个负责有网络依据的小知识（`LLM_MODEL_SONAR`，留空则禁用小知识层）。`LLM_MODEL_PIPELINES` 可以按意图（this_track / similar / mood / from_source / surprise）指定另一个聊天模型；提取始终使用 `LLM_MODEL`，因为意图要在它回答之后才存在。
 - `LASTFM_API_KEY`：可选；没有它，Last.fm 层会被静默跳过。
 - `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST`：可选追踪；没有密钥时追踪关闭。
 - `TG_API_ID` / `TG_API_HASH` / `LOCAL_BOT_API_URL`：可选的本地 Bot API 服务器，用于最大 2 GB 的文件（你在 my.telegram.org 申请的自有应用凭据）。没有它就适用 50 MB 的云端限制。首次把机器人切到本地服务器时，需要对 api.telegram.org 调用一次 `logOut`，否则更新会一直发往云端。视频下载还受 `VIDEO_MAX_FILESIZE` 限制（默认 `50M`）；要下载大视频，把它设为 `2000M`。
@@ -115,6 +115,8 @@ cp .env.example .env
 ```bash
 docker compose -f docker-compose.public.yml up -d
 ```
+
+超过 50 MB 的文件需要本地 Bot API 服务器：启动时加上 `--profile local-api`，并在 `.env` 中设置 `TELEGRAM_LOCAL=1`、`TG_API_ID`、`TG_API_HASH` 和 `LOCAL_BOT_API_URL`，详见 `docker-compose.public.yml` 里的注释。
 
 镜像从本仓库构建：Python 3.12-slim、ffmpeg、deno（yt-dlp 应对 YouTube 的 n-challenge 所需的 JS 运行时），以及在稳定版之上安装的 yt-dlp nightly 构建。`requirements.txt` 里 yt-dlp 只设了下限（`yt-dlp>=2025.5.22`），所以直接 `pip install` 得到的是稳定版；镜像再把它升级到 nightly，后者能更快跟上 YouTube 的变化。
 
@@ -152,11 +154,15 @@ tests/                        offline tests with mocks for the bot and the
 
 ## 状态
 
-一个单人维护的业余项目。版本 1.24.0（2026 年 11 月）；公开实例运行的就是这份代码。
+一个单人维护的业余项目。最新标签是 v1.24.0（2026 年 11 月 18 日）；`main` 从私有源码同步而来，领先于该标签，公开实例运行的是 `main`。
 
 项目是从真实使用中长出来的，不是按路线图规划出来的：变速（放慢/加快）上传的版本曾不断弄坏标签和封面，直到候选过滤器学会把它们丢弃；群组模式是在真实群聊的抱怨声中重写的；本地 Bot API 服务器则是在 50 MB 云端上限成为真正的瓶颈时才出现的。
 
 坦率地讲，它有这些局限：搜索质量取决于 LLM 有多懂你，它没把握时会反过来问你、而不是瞎猜；yt-dlp 依赖 YouTube 的内部实现，YouTube 一有改动，下载就可能出问题，要等新的构建修复才恢复（Docker 镜像用的是 nightly 构建，从源码安装得到的是 pip 的稳定版）；你需要自备 LLM 网关的 API 密钥（想要元数据层的话，Last.fm 的也要）；而修复的节奏，就是一个人能有的节奏。
+
+## 镜像与问题反馈
+
+本仓库是只读镜像：每次发布后都会从私有源码重新生成，因此拉取请求无法直接合并（维护者会阅读每一个请求，并把合适的改动移植过去）。欢迎在 [Issues](https://github.com/vonavikon/music-search-mate-bot/issues) 中报告问题。如果找错了歌，请附上你的查询、得到的歌曲和你想要的那首。安全问题请通过[联系页面](https://musicsearchmate.pro/contact)私下告知，不要公开提 issue。
 
 ## 许可证
 

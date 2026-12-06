@@ -1,0 +1,27 @@
+# Build context of the public image: docker-compose.public.yml builds from
+# this directory, where the environment file with the bot token and the LLM
+# key lies (compose reads it from the host). It must never become a layer.
+.git
+.github
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+tests
+*.env
+.env*
+!.env.example
+*.db
+*.db-*
+*.sqlite3
+cookies*.txt
+*cookies*.txt
+data
+temp
+logs
+.venv
+venv
+.idea
+.vscode
+.DS_Store
+*.log
+README*.md

@@ -16,9 +16,9 @@ RUN curl -fsSL -o /tmp/deno.zip https://github.com/denoland/deno/releases/downlo
 WORKDIR /app
 
 COPY requirements.txt .
-# yt-dlp: overwrite stable with the nightly build (fixes the 403 wave of
-# 2026-08-17 on datacenter IPs). --upgrade is required or pip keeps the
-# installed stable as "already satisfied".
+# yt-dlp: overwrite stable with the nightly build (it works around the 403
+# errors YouTube returns to datacenter addresses). --upgrade is required or
+# pip keeps the installed stable as "already satisfied".
 RUN pip install --no-cache-dir -r requirements.txt \
     && pip install --no-cache-dir --no-deps --pre --upgrade "yt-dlp" \
     --extra-index-url https://github.com/yt-dlp/yt-dlp/releases/expanded_assets/nightly

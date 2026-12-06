@@ -1,12 +1,13 @@
 """Tests for the officials work in FromSourcePipeline plus the variant-aware
 should_auto_download.
 
-Failure shape: a scene described in words (Gimli and Aragorn running through
-the mountains) asks for a soundtrack song. The sonar ground can hold the
-answer (Howard Shore "The Riders of Rohan") with sure=false, but
-llm_search._sonar_ground keeps sure-only answers and the soundtrack seed is
-sure-only too; discovery then runs on descriptive queries and fan rips with
-film footage (TheLotrTV, jediking12) win. The contracts under test:
+Failure shape, a request of this shape: a scene described in words (two
+characters racing across the mountains) asks for a soundtrack song. The
+sonar ground can hold the answer (Howard Shore "The Riders of Rohan") with
+sure=false, but llm_search._sonar_ground keeps sure-only answers and the
+soundtrack seed is sure-only too; discovery then runs on descriptive
+queries and fan rips with film footage (TheLotrTV, jediking12) win. The
+contracts under test:
 
   - UNSURE GROUND PROBE (before the ytsearch): on a ground-MISS,
     SOURCE-LESS, plain (non-analog) from_source search, ONE tolerant sonar
@@ -213,7 +214,7 @@ async def _run(bothub_client, description, extract, entries, rank=None,
     return out, captured
 
 
-_INCIDENT_DESC = "песня где гимли и арагон бегут по горам"
+_INCIDENT_DESC = "трек где арагон и гимли несутся через горы"
 _PROBE_GUESS = {"artist": "Howard Shore", "track": "The Riders of Rohan",
                 "sure": False}
 _PROBE_PHRASE = "Howard Shore - The Riders of Rohan"
@@ -316,7 +317,7 @@ async def test_probe_off_with_source_or_analog_or_ground_hit(bothub_client):
     assert captured["queries"][0] == _PROBE_PHRASE
     # (b) analog-marked description, still ground-less: no probe call
     _, captured = await _run(
-        bothub_client, "Аналог песенки где гимли и арагон бегут по горам",
+        bothub_client, "Аналог трека где арагон и гимли несутся через горы",
         _extract_json(), _topic_led_pool(), ground=None, probe=_PROBE_GUESS)
     assert "sonar-ground-probe" not in captured["calls"]
     # (c) ground hit: the concrete phrase leads, the probe never fires
@@ -364,8 +365,8 @@ async def test_fan_only_pool_honest_clarify_not_delivered(
     bothub_client._sonar_model = "sonar"
     with caplog.at_level(logging.INFO, logger="bot.llm_search"):
         out, captured = await _run(
-            bothub_client, "песня из властелина колец где гимли и арагон "
-                           "бегут по горам",
+            bothub_client, "трек из властелина колец где арагон и гимли "
+                           "несутся через горы",
             _extract_json(source="Властелин колец"), _fan_pool(),
             seed=None)
 
@@ -434,7 +435,7 @@ async def test_officials_clarify_english_variant(bothub_client):
     query gets the EN wording of the honest-out message."""
     bothub_client._sonar_model = "sonar"
     out, _ = await _run(
-        bothub_client, "song where gimli and aragorn run through the mountains",
+        bothub_client, "track where aragorn and gimli race across the mountains",
         _extract_json(source="The Lord of the Rings", lang="en"), _fan_pool(),
         seed=None)
 
@@ -466,8 +467,8 @@ async def test_analog_chain_not_gated(bothub_client):
 
     out, captured = await _run(
         bothub_client,
-        "Аналог песенки из властелина колец, где гимли и арагон бегут "
-        "по горам",
+        "Аналог трека из властелина колец, где арагон и гимли несутся "
+        "через горы",
         _extract_json(source="Властелин колец"), entries, rank=rank,
         ground={"artist": "Howard Shore", "track": "The Riders of Rohan",
                 "sure": True},
@@ -486,7 +487,7 @@ async def test_empty_pool_keeps_previous_empty_path(bothub_client):
     this gate's clarify (an empty pool has no fan-rip delivery to stop)."""
     bothub_client._sonar_model = "sonar"
     out, _ = await _run(
-        bothub_client, "песня где гимли и арагон бегут по горам",
+        bothub_client, "трек где арагон и гимли несутся через горы",
         _extract_json(), _fan_pool(), excluded_ids={"f1", "f2", "f3"})
 
     assert out.candidates == [] and out.best_index == -1
@@ -787,7 +788,7 @@ def test_scene_clip_bluray_rip_marker_unit():
 # the exact target into the filter so that its copies survive a views-sorted
 # top-20 cut AND lead.
 
-_COFFEE_DESC = "песня про чёрный кофе и сигареты как в том фильме"
+_COFFEE_DESC = "трек как в том фильме про чёрный кофе и сигареты"
 _COFFEE_GROUND = {"artist": "Mo Rodgers",
                   "track": "Black Coffee and Cigarettes", "sure": True}
 _COFFEE_CONCRETE = "Mo Rodgers - Black Coffee and Cigarettes"
@@ -829,7 +830,7 @@ async def test_confirmed_track_from_sure_ground(bothub_client):
     the write-side guarantee under test is the signals dict itself."""
     bothub_client._sonar_model = "sonar"
     out, captured = await _run(
-        bothub_client, "песня из фильма где степ ап танцуют",
+        bothub_client, "какая музыка играет в фильме про степ ап",
         _extract_json(), _topic_led_pool(),
         ground={"artist": "Chromeo", "track": "Fancy Footwork", "sure": True})
 
@@ -849,7 +850,7 @@ async def test_confirmed_songs_from_sure_seed(bothub_client):
              "Sophia Fresh - This Instant",
              "Enur - Calabria 2010"]
     out, captured = await _run(
-        bothub_client, "песня из фильма шаг вперёд 3д финальный танец",
+        bothub_client, "трек из финального танца в фильме шаг вперёд 3д",
         _extract_json(source="Шаг вперёд 3D"), _topic_led_pool(),
         ground=None, seed={"songs": songs, "sure": True})
 
@@ -895,8 +896,8 @@ async def test_confirmed_track_from_analog_reference(bothub_client):
     ], best_index=0)
     out, _ = await _run(
         bothub_client,
-        "Аналог песенки из властелина колец, где гимли и арагон бегут "
-        "по горам",
+        "Аналог трека из властелина колец, где арагон и гимли несутся "
+        "через горы",
         _extract_json(source="Властелин колец"), entries, rank=rank,
         ground={"artist": "Howard Shore", "track": "The Riders of Rohan",
                 "sure": True},

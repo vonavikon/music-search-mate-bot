@@ -1,6 +1,6 @@
 # Contributing
 
-Issues and pull requests are welcome. The project is run by one person, so for anything larger than a small fix, open an issue first and describe what you want to change and why.
+Issues and pull requests are welcome. This repository is a mirror regenerated from the private source on every release: a pull request is read and ported by the maintainer, not merged as is. The project is run by one person, so for anything larger than a small fix, open an issue first and describe what you want to change and why.
 
 ## Setup
 

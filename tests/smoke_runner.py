@@ -1,8 +1,8 @@
-"""Smoke runner for music-search-bot: smoke tests simulating user queries.
+"""Smoke runner for the Music Search Mate bot: smoke tests simulating user queries.
 
 PYTHONUTF8=1 python tests/smoke_runner.py [--no-judge] [--only ID]
 
-Cases (from real history + reference smoke scenarios):
+Cases (reference smoke scenarios):
   - this_track_exact: exact title -> best contains the keywords
   - similar_vibe:     similar sound -> LLM-judge: relevant AND not the reference
   - from_source:      from an ad/movie -> best contains the source
@@ -44,17 +44,17 @@ CASES = [
     },
     {
         "id": "oldtown", "category": "this_track_exact",
-        "desc": "найди мне песню I wanna take my horse to the old town road",
+        "desc": "подскажи трек где поют I wanna take my horse to the old town road",
         "assert": "this_track", "must_contain": ["old town road"],
     },
     {
         "id": "beer", "category": "ambiguous",
-        "desc": "что за песня была в рекламе пива, пиво еще такое зеленое, песня мелодичная",
+        "desc": "какая музыка звучала в рекламе пива, то пиво какое то зеленое, песня мелодичная",
         "assert": "no_crash",  # the model guesses, but the pipeline must not crash - this is smoke, not quality
     },
     {
         "id": "carlsberg", "category": "from_source",
-        "desc": "была реклама пиво карлсберг, песня оттуда",
+        "desc": "ищу песню из рекламы с пивом карлсберг",
         "assert": "from_source", "must_contain_any": ["carlsberg"],
     },
     {
@@ -71,37 +71,37 @@ CASES = [
         ],
         "assert": "context_used", "reference": "AC/DC",
     },
-    # --- production cases (from logs) ---
+    # --- edge and follow-up cases: requests of this shape ---
     {
         "id": "depeche_ban", "category": "reference_ban_edge",
-        "desc": "дай мне что нибудь необычное из depeche mode",
+        "desc": "дай что нибудь необычное у depeche mode",
         "assert": "reference_ban_edge", "reference": "Depeche Mode",
     },
     {
         "id": "green_beer", "category": "ambiguous",
-        "desc": "Слушай, а что за песня была в рекламе пива, пиво еще такое зеленое",
+        "desc": "Привет, что за песня играла в рекламе пива, пиво там такое зеленоватое",
         "assert": "no_crash",
     },
     {
         "id": "makulatura", "category": "this_track_niche",
-        "desc": "помоги мне найти песню группы макулатура там была цитата из чехова",
+        "desc": "не могу найти трек группы макулатура там прозвучала цитата из чехова",
         "assert": "niche_russian",
     },
     {
         "id": "back_to_future", "category": "from_source",
-        "desc": "Дай мне, пожалуйста, песню, которая играла из фильма назад в будущее",
+        "desc": "Подскажи, пожалуйста, как называется трек из фильма назад в будущее",
         "assert": "from_source", "must_contain_any": ["back to the future", "alan silvestri", "back in time", "huey lewis"],
     },
     {
         "id": "enjoy_silence_version", "category": "this_track_version",
-        "desc": "дай мне depeche mode лучший альбом что нибудь",
+        "desc": "дай что нибудь из лучшего альбома depeche mode",
         "assert": "this_track_version", "reference": "Depeche Mode",
     },
     {
         "id": "shrek_hero", "category": "context_refinement",
-        "desc": "Что-то про героя",
+        "desc": "Давай про героя",
         "context": [
-            {"description": "Дай песню, которую пели в Шреке",
+            {"description": "Хочу трек, который звучал в Шреке",
              "intent": "from_source", "best_title": "Smash Mouth - All Star", "outcome": "hit"},
         ],
         "assert": "context_used", "reference": "shrek",

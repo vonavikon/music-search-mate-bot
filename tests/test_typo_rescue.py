@@ -6,7 +6,7 @@ user would get an unrelated song. The rescue runs one search with the phrase as
 typed, which names the real artist, then a search for the exact track.
 
 What is recorded and what is synthetic:
-  - _DESC, _EXTRACT and _RESOLVED: recorded;
+  - _DESC: the case's request as typed; _EXTRACT and _RESOLVED: recorded;
   - _EXACT: the pool of the correct search, with channels (the same pool as in
     tests/test_official_first_performer.py);
   - _PROBE: search results for the phrase as typed, titles and ids are recorded.
@@ -58,7 +58,7 @@ from services.pipelines.similar import SimilarPipeline
 from services.pipelines.this_track import ThisTrackPipeline
 from services.tracing import SearchTrace
 
-# ---------- recorded case ----------
+# ---------- the case: a misspelled artist and a title ----------
 
 _DESC = "Musical otange west coast love"
 
